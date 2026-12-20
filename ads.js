@@ -21,7 +21,13 @@ window.PAK_ADS={
 (function initAds(){
   const config=window.PAK_ADS||{};
   const validClient=/^ca-pub-\d+$/.test(String(config.client||''));
-  if(!config.enabled||config.provider!=='adsense'||!validClient)return;
+  if(!config.enabled||config.provider!=='adsense'||!validClient){
+    // No manual ad units configured yet: hide empty placeholders so the
+    // page never shows blank "ADVERTISEMENT" boxes. Auto ads (loaded in
+    // each page head) are unaffected.
+    document.querySelectorAll('[data-ad-slot]').forEach(el=>{const wrap=el.closest('.ad-wrap,.mobile-ad')||el;wrap.style.display='none';});
+    return;
+  }
   const script=document.createElement('script');
   script.async=true;script.crossOrigin='anonymous';
   script.src=`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(config.client)}`;
@@ -34,14 +40,11 @@ window.PAK_ADS={
   });
 })();
 
-(function addTrustLinks(){
-  const footer=document.querySelector('footer .footer-inner');
-  if(!footer)return;
-  const group=document.createElement('div');group.className='trust-links';
-  group.innerHTML='<b>Trust & Info</b><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/disclaimer.html">Disclaimer</a>';
-  footer.appendChild(group);
+(function addAdDisclosure(){
+  const footer=document.querySelector('footer');
+  if(!footer||footer.querySelector('.ad-disclosure'))return;
   const note=document.createElement('div');note.className='ad-disclosure';note.textContent='Advertising helps support this independent service. Ads never determine result information.';
-  footer.parentNode.appendChild(note);
+  footer.appendChild(note);
 })();
 
 (function loadResultPdf(){const s=document.createElement('script');s.src='/result-pdf.js?v=20260817';s.defer=true;document.head.appendChild(s)})();
